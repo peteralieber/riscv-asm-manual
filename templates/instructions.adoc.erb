@@ -1,0 +1,24 @@
+// This file is auto-generated from the RISC-V Unified Database
+// Do not edit manually
+// Generated from <%= instructions.size %> instructions in the database
+
+== Instruction Reference
+
+This section provides a reference for RISC-V assembly instructions available
+in the standard extensions. The instruction data is sourced from the
+RISC-V Unified Database.
+
+=== Instruction Summary
+
+The following table summarizes all available instructions:
+
+[%autowidth]
+|===
+|Instruction | Extension | Description
+
+<% instructions.sort_by(&:name).each do |inst| -%>
+|`<%= inst.name %>` | <%= inst.defined_by.map(&:name).join(", ") %> | <%= inst.long_name || inst.name %>
+<% end -%>
+|===
+
+// More detailed instruction documentation can be added here as templates evolve

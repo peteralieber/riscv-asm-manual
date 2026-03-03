@@ -1,0 +1,51 @@
+// This file demonstrates integration with RISC-V Unified Database
+// The manual can now reference content generated from UDB
+
+== Command-Line Arguments
+
+This manual covers the standard RISC-V assembly language.
+
+Open-source assemblers, such as GNU and LLVM assemblers, adhere to the
+standards specified in this document.
+
+For example, typical command-line arguments can be found in the binutils
+user guide, which lists
+https://sourceware.org/binutils/docs/as.html#Overview[generic assembler command line options]
+as well as
+https://sourceware.org/binutils/docs/as.html#RISC_002dV_002dDependent[RISC-V-specific options],
+that are mostly applicable to both GNU and LLVM assemblers.
+
+== Registers
+
+Registers are the most important part of any processor. RISC-V defines various
+types, depending on which extensions are included: The general registers (with
+the program counter), control registers, floating point registers (F extension),
+and vector registers (V extension).
+
+// Include generated register content
+ifdef::env-udb-gen[]
+include::../gen/registers_generated.adoc[leveloffset=+1]
+endif::env-udb-gen[]
+
+ifndef::env-udb-gen[]
+// Fallback to original static content if UDB generation not available
+include::asm-manual-registers-static.adoc[leveloffset=+1]
+endif::env-udb-gen[]
+
+== Instructions
+
+// Include generated instruction content (if available)
+ifdef::env-udb-gen[]
+This section is generated from the RISC-V Unified Database.
+
+include::../gen/instructions_generated.adoc[leveloffset=+1]
+endif::env-udb-gen[]
+
+ifndef::env-udb-gen[]
+// Fallback message
+NOTE: To see instruction reference generated from the Unified Database,
+build with UDB generation enabled.
+endif::env-udb-gen[]
+
+// Rest of the manual content continues below...
+// (addressing modes, directives, etc. - to be integrated similarly)

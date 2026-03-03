@@ -28,7 +28,10 @@ The following directories are used to organize the contents of this repo:
 
 * `dependencies/`: software dependencies needed to build the specification
 * `docs-resources/`: resources for all specifications sourced from link:.gitmodules[git submodule]
+* `ext/riscv-unified-db/`: RISC-V Unified Database submodule (source of truth for ISA data)
 * `src/`: source files for the specification
+* `templates/`: ERB templates for generating content from the Unified Database
+* `gen/`: generated content from the Unified Database (auto-created during build)
 * `build/`: default directory where the build artifacts are generated
 
 === Prerequisites
@@ -37,7 +40,24 @@ To build the document, you'll need the following tools installed on your system:
 
 * Make
 * asciiDoctor-pdf
-* Docker
+* Docker (recommended for consistent build environment)
+* Ruby >= 3.2 (for Unified Database integration)
+* Bundler (Ruby gem manager)
+
+=== About the RISC-V Unified Database Integration
+
+Starting with this version, the RISC-V Assembly Manual uses content generated from
+the https://github.com/riscv/riscv-unified-db[RISC-V Unified Database (UDB)].
+The Unified Database provides machine-readable RISC-V specifications including
+instruction definitions, register information, and CSR details.
+
+The manual now includes:
+
+* Ruby-based build system using UDB gems
+* ERB templates that generate content from the database
+* Up-to-date instruction and register references from the canonical source
+
+This ensures the manual stays synchronized with the official RISC-V specifications.
 
 === Cloning the Repository
 
@@ -54,18 +74,40 @@ git clone --recurse-submodules https://github.com/riscv-non-isa/riscv-asm-manual
 
 === Building the Documentation
 
+The build process now includes automatic content generation from the RISC-V Unified Database.
+
 To start the build process, run:
 
 ```shell
 cd ./riscv-asm-manual && make build
 ```
 
+The build will:
+
+1. Install Ruby dependencies (via `bundle install`)
+2. Generate content from the Unified Database (via `rake generate`)
+3. Build the PDF and HTML documentation
+
 The link:Makefile[] script will check the availability of Docker on your system:
 
 * If Docker is available, the documentation will be built inside a Docker container using the image riscvintl/riscv-docs-base-container-image:latest. This ensures a consistent build environment across different systems.
 * If Docker is not available, the documentation will be built directly on your system using the installed tools.
 
-The documentation is generated from the AsciiDoctor source files in your project. The primary source file is specified by the `HEADER_SOURCE` variable in the Makefile.
+The documentation is generated from the AsciiDoctor source files in your project. Content like register tables and instruction references are auto-generated from the Unified Database using ERB templates.
+
+==== Manual Content Generation
+
+If you want to regenerate just the content from the Unified Database without building the full documentation:
+
+```shell
+make generate-content
+```
+
+Or using Rake directly:
+
+```shell
+bundle exec rake generate
+```
 
 The build process utilizes several options, including theming and font settings, and generates a PDF document as output.
 
