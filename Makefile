@@ -27,6 +27,7 @@ endif
 
 SRC_DIR := src
 BUILD_DIR := build
+GEN_DIR := gen
 
 DOCS_PDF := $(DOCS:%.adoc=%.pdf)
 DOCS_HTML := $(DOCS:%.adoc=%.html)
@@ -34,6 +35,8 @@ DOCS_HTML := $(DOCS:%.adoc=%.html)
 XTRA_ADOC_OPTS :=
 ASCIIDOCTOR_PDF := asciidoctor-pdf
 ASCIIDOCTOR_HTML := asciidoctor
+BUNDLE := bundle
+RAKE := $(BUNDLE) exec rake
 OPTIONS := --trace \
            -a compress \
            -a revdate=${DATE} \
@@ -44,11 +47,33 @@ OPTIONS := --trace \
            --failure-level=ERROR
 REQUIRES := --require=asciidoctor-lists
 
-.PHONY: all build clean build-container build-no-container build-docs
+.PHONY: all build clean build-container build-no-container build-docs generate-content bundle-install
 
 all: build
 
-build-docs: $(DOCS_PDF) $(DOCS_HTML)
+# Install Ruby dependencies
+bundle-install:
+	@echo "Installing Ruby dependencies..."
+	@if command -v $(BUNDLE) >/dev/null 2>&1 ; then \
+		$(BUNDLE) install; \
+	else \
+		echo "Warning: bundler not found. Skipping Ruby dependency installation."; \
+	fi
+
+# Generate content from Unified Database
+generate-content: bundle-install
+	@echo "Generating content from RISC-V Unified Database..."
+	@if [ -d "ext/riscv-unified-db" ]; then \
+		if command -v $(BUNDLE) >/dev/null 2>&1 ; then \
+			$(RAKE) generate; \
+		else \
+			echo "Warning: bundler not found. Skipping content generation."; \
+		fi \
+	else \
+		echo "Warning: riscv-unified-db submodule not found. Run 'git submodule update --init'"; \
+	fi
+
+build-docs: generate-content $(DOCS_PDF) $(DOCS_HTML)
 
 vpath %.adoc $(SRC_DIR)
 
@@ -85,4 +110,5 @@ docker-pull-latest:
 clean:
 	@echo "Cleaning up generated files..."
 	rm -rf $(BUILD_DIR)
+	rm -rf $(GEN_DIR)
 	@echo "Cleanup completed."
